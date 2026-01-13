@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="referrer" content="no-referrer">
+    
+    <meta property="og:image" content="https://postfiles.pstatic.net/MjAyNjAxMTNfMzQg/MDAxNzY4MjkyNjM0NTk3.6XhEiGvtjBb8ucDwze0CQfn_HDbPLMhP_o35EVlroi4g.jcks2gLR9-poTg_ab2VNMV_YbJoKWUz4xVQvRyHNc1kg.PNG/image_-_13-01-2026_17-11-31.png?type=w966">
+    <meta property="og:title" content="마법의 데식고둥 (DEMO)">
+    <meta property="og:description" content="어떤 질문이든 대답해주는 마법의 카드✨ (데모 버전)">
+    <meta property="og:url" content="https://day6-flymyday.github.io/AnswerSoraCard/">
+    <meta property="og:type" content="website">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="마법의 데식고둥 (DEMO)">
+    <meta name="twitter:description" content="어떤 질문이든 대답해주는 마법의 카드✨ (데모 버전)">
+    <meta name="twitter:image" content="https://postfiles.pstatic.net/MjAyNjAxMTNfMjIy/MDAxNzY4MjkxOTQwMzI2.QvgpUIczhClPFcuAUVA1bpfL2JRp9PdPkoADCN1impMg.Mk5PQi0GxKxeN4ou-JwJfGPSxSVcKSe27rkiB1lUwjUg.PNG/image_-_13-01-2026_17-11-31.png?type=w966">
+    <meta name="google-adsense-account" content="ca-pub-9873081052442442">
+
+    <title>마법의 데식고둥 (DEMO)</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@400;700&display=swap');
+        
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #050510;
+            font-family: 'Noto Sans KR', sans-serif;
+            overflow: hidden;
+            color: #fff;
+            touch-action: none;
+        }
+
+        .font-jua { font-family: 'Jua', sans-serif; }
+        .font-myeongjo { font-family: 'Noto Serif KR', serif; }
+
+        .perspective-2000 { perspective: 2000px; }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        @keyframes magical-glow {
+            0% { box-shadow: 0 0 20px #fbbf24; }
+            50% { box-shadow: 0 0 60px #818cf8, 0 0 100px #fbbf24; }
+            100% { box-shadow: 0 0 20px #fbbf24; }
+        }
+        .card-flipped {
+            animation: magical-glow 2s infinite alternate;
+        }
+        
+        @keyframes bounce-subtle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+        .animate-bounce-subtle { animation: bounce-subtle 3s ease-in-out infinite; }
+
+        @keyframes float-star {
+            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.2; }
+            50% { transform: translate(15px, -15px) scale(1.2); opacity: 0.5; }
+        }
+        .animate-float-star { animation: float-star 5s ease-in-out infinite; }
+
+        .bg-mystic {
+            background: radial-gradient(circle at 50% 50%, #1e1b4b 0%, #050510 100%);
+        }
+
+        @keyframes loading {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(300%); }
+        }
+        .animate-loading {
+            animation: loading 2s infinite linear;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo, useRef } = React;
+
+        const Heart = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className}>
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+        );
+
+        const Sparkle = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className}>
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+        );
+
+        const Refresh = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+            </svg>
+        );
+
+        const Moon = ({ size = 24, className = "", fill = "currentColor" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+        );
+
+        const TarotCorner = ({ className = "" }) => (
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" className={className}>
+                <path d="M2 12V2H12" />
+                <circle cx="2" cy="2" r="1" fill="currentColor" />
+            </svg>
+        );
+
+        const App = () => {
+            const [screen, setScreen] = useState('intro');
+            const [selectedId, setSelectedId] = useState(null);
+            const [isFlipped, setIsFlipped] = useState(false);
+            const [drawnResult, setDrawnResult] = useState({ text: '', gif: '' });
+            const [rotationOffset, setRotationOffset] = useState(0);
+            
+            const isDragging = useRef(false);
+            const startX = useRef(0);
+            const lastRotation = useRef(0);
+
+            const fallbackImages = [
+                "https://postfiles.pstatic.net/MjAyNjAxMTFfMjMw/MDAxNzY4MDY5MzEwOTA5.DLU6hhnt3oRD3RmXlCVpPB2_cnEajMnPORxVHjIQhfYg.1DMFvkSEHgmEJ-bAzh0fQlQsWodAcbMOoH_lnjkOzlYg.JPEG/537364187_17856572916497697_6081465195972461257_n.jpg?type=w966",
+            ];
+
+            const oracleData = useMemo(() => [
+                { text: "지금 즉시 행동에 옮겨.", img: "https://postfiles.pstatic.net/MjAyNjAxMTBfOSAg/MDAxNzY4MDI3ODE0MDQ3.6gdAoZtjH7fScuNsDnICL4TaGZzLt3ds8Lf2kbTjr6Ag.8X82T87NBFeST4OVWr4OGSjLwx3xmD19g36C7wmlkcIg.JPEG/537702811_17849635935541372_5623865126703965147_n.jpg?type=w966" },
+                { text: "망설임 없이 추진하는 게 좋아.", img: "https://postfiles.pstatic.net/MjAyNjAxMTBfMTA0/MDAxNzY4MDI3Nzc1NDI3.3L44FLKBJUAUpZ2hOBipxQszwQ4P2YVZR84bL6axFa8g.bBNIrx4uR2kQCSyuY2hn8rLbe7lgQreMQOB6IQKo91Eg.JPEG/535233954_17852451489526798_4826593954940652736_n.jpg?type=w966" },
+                { text: "사랑해요 데이식스.", img: "https://postfiles.pstatic.net/MjAyNjAxMTBfMTgw/MDAxNzY4MDI2OTkyMTg5.g0c9UDyUtz1wm-0-_WoPBsR0-W3Nfm0fSmmP-w4-1yIg.6SA1UTINO6jzHtrpCOsKQtZlptObn2a9-eEgMS8yXkMg.JPEG/470918291_492150796699639_2292967133372585021_n.jpg?type=w966" },
+                { text: "안되겠다.", img: "https://postfiles.pstatic.net/MjAyNjAxMTFfMTgy/MDAxNzY4MDU4NjM0Mzkw.39Fenp9pUEdN_9UgzsOM_vLT7VLvRhCt1D8MPbeCr_cg.TfxkG-pAa1bFEFFWAfRXsqoBEESJX6u28w0wY0r9AyEg.JPEG/502469010_17858458950441705_7822060704026099722_n.jpg?type=w966" },
+                { text: "데이식스를 좀 더 사랑하자", img: "https://postfiles.pstatic.net/MjAyNjAxMTJfMTgy/MDAxNzY4MTkyNjc3NjE5.16CzvOhSLQXp4tMdFehVqONxxe_1LjwrO4PtxwohfCkg.C0PT7jVfjtdAjuhoco-s5rchjkaoGemkOkD08Tsxb00g.JPEG/GnwSruJbYAEdFQm.jpg?type=w966"},
+                { text: "박성진 잘생김", img: "https://postfiles.pstatic.net/MjAyNjAxMTJfNjgg/MDAxNzY4MTkyNjc1NzQ3.qBJlsKLiJs61K7FFbiTrpqadiKlBmlnPDokJHvQQgi4g.HaPKUqyeQ-LS49Ga_8Q5yh18Lz5PGdDH-NiogzrUqvog.JPEG/GhUG6PpboAA0SkV.jpg?type=w966"},
+                { text: "강영현이 귀여운 탓", img: "https://postfiles.pstatic.net/MjAyNjAxMTJfMSAg/MDAxNzY4MTQ5MjgyMjYw.r5elbvQUMgvQvbikJveNwyDlGBjsGvt-MGMWm5o01c4g.2IKAYwnloQkUhGmSwM2uugcwXcMBeU5pgpQhPi53jHEg.JPEG/610798921_17879762886449975_7446479728731412273_n.jpg?type=w966"},
+                { text: "김원필 귀여운만큼 시도해", img: "https://postfiles.pstatic.net/MjAyNjAxMTJfNzEg/MDAxNzY4MTkyNjc2NzEy.m5olFlzfq7ZTpmPflJlQYHAisI3CxmOa4bH_MgfCW98g.kf4hC2Nl9mH82I0NMA94JethFGwAHBUC1b9y5qhWHdEg.JPEG/GunRMvuWkAEt3aI.jpg?type=w966"},
+                { text: "가능성은 윤도운 잘생긴 만큼", img: "https://postfiles.pstatic.net/MjAyNjAxMTJfMjY4/MDAxNzY4MTkyNjc2Njc0.sH4R1py2O2saSf4WLvTF_-nma7mcvaQzbnsAV5hRN2gg.yGBuuRjw2Sm7Oe8nHcrKh5safTYMvNV7R2FPaCZoJ-Ug.JPEG/GunRMvAacAAO8ZI.jpg?type=w966"},
+                { text: "화이팅", img: "https://postfiles.pstatic.net/MjAyNjAxMTJfMjUg/MDAxNzY4MTkyNjc3MTY0.x7aXzCVTcQbn99cKasG785ZJSBpEJu5tGTOAZRY2NCIg.PKxz1WrEK1QmVUVSI0OaURteQh_y5Iaz0Bi0SIqa-rgg.JPEG/G-EM--GbEAAy3zi.jpg?type=w966"}, 
+            ], []);
+
+            // 카드 10장만 생성
+            const cards = useMemo(() => Array.from({ length: 10 }).map((_, i) => ({ id: i })), []);
+
+            useEffect(() => {
+                if (screen === 'intro') {
+                    const timer = setTimeout(() => setScreen('game'), 4000);
+                    return () => clearTimeout(timer);
+                }
+            }, [screen]);
+
+            const onStart = (e) => {
+                if (isFlipped) return;
+                isDragging.current = true;
+                startX.current = e.touches ? e.touches[0].clientX : e.clientX;
+                lastRotation.current = rotationOffset;
+            };
+
+            const onMove = (e) => {
+                if (!isDragging.current || isFlipped) return;
+                const currentX = e.touches ? e.touches[0].clientX : e.clientX;
+                const deltaX = currentX - startX.current;
+                setRotationOffset(lastRotation.current + deltaX * 0.15);
+            };
+
+            const onEnd = () => {
+                isDragging.current = false;
+            };
+
+            const handleCardClick = (id) => {
+                if (isFlipped) return;
+                if (selectedId !== id) {
+                    setSelectedId(id);
+                } else {
+                    const fate = oracleData[Math.floor(Math.random() * oracleData.length)];
+                    setDrawnResult({ text: fate.text, gif: fate.img });
+                    setIsFlipped(true);
+                    if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
+                }
+            };
+
+            const reset = () => {
+                setSelectedId(null);
+                setIsFlipped(false);
+            };
+
+            const handleImageError = (e) => {
+                const randomFallback = fallbackImages[Math.floor(Math.random() * fallbackImages.length)];
+                e.target.onerror = null; 
+                e.target.src = randomFallback;
+            };
+
+            if (screen === 'intro') {
+                return (
+                    <div className="h-[100dvh] w-full bg-mystic flex flex-col items-center justify-center p-8 text-center overflow-hidden relative">
+                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,#fbbf2415_0%,transparent_50%)]"></div>
+                        
+                        {/* 초대형 데모 워터마크 (인트로용) */}
+                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-10">
+                            <span className="text-[25vw] font-black text-red-500 -rotate-12">DEMO</span>
+                        </div>
+
+                        <div className="relative z-10 animate-fade-in w-full max-w-sm flex flex-col items-center">
+                            <div className="w-64 h-64 md:w-80 md:h-80 rounded-none border-[8px] border-white shadow-[0_0_50px_rgba(79,70,229,0.3)] overflow-hidden relative z-10 animate-bounce-subtle flex items-center justify-center bg-[#0a0a20]">
+                                <img 
+                                    src="https://postfiles.pstatic.net/MjAyNjAxMTBfMTYg/MDAxNzY4MDI2OTcxMDU5.pXEV7iNDbZskzhSOl_fxcF2Kha7YvhUKpbrpTzVCrt4g.d3lR-6oy8pPov70wIn22Qqs1ofx6nUnhyL9o0_CciScg.PNG/image.png?type=w966" 
+                                    className="w-full h-full object-cover" 
+                                    alt="Intro" 
+                                />
+                                {/* 인트로 카드 위 띠 */}
+                                <div className="absolute top-5 -left-10 w-40 bg-red-600 text-white font-bold text-center transform -rotate-45 shadow-lg border-y border-white/20 py-1 z-20">DEMO</div>
+                            </div>
+                            <div className="mt-8 relative">
+                                <h1 className="text-3xl md:text-5xl font-jua text-yellow-400 mb-4 tracking-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]">
+                                    질문의 <span className="text-white">대답</span>을<br/>들으시겠습니까?
+                                </h1>
+                                {/* 인트로 텍스트 강조 */}
+                                <div className="animate-pulse">
+                                    <p className="text-red-400 font-black tracking-[0.5em] bg-red-950/80 border border-red-500/50 px-6 py-2 rounded-full text-xl inline-block shadow-[0_0_20px_rgba(220,38,38,0.5)] transform scale-105">
+                                        DEMO VERSION
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div 
+                    className="h-[100dvh] w-full bg-mystic flex flex-col items-center justify-between py-4 overflow-hidden select-none relative font-serif"
+                    onMouseDown={onStart}
+                    onMouseMove={onMove}
+                    onMouseUp={onEnd}
+                    onMouseLeave={onEnd}
+                    onTouchStart={onStart}
+                    onTouchMove={onMove}
+                    onTouchEnd={onEnd}
+                >
+                    {/* 1. 배경 워터마크 (메인 화면용) */}
+                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 overflow-hidden">
+                        <span className="text-[25vw] font-black text-white/5 -rotate-[20deg] whitespace-nowrap select-none">DEMO VER</span>
+                    </div>
+
+                    {/* 2. 우측 상단 대형 리본 */}
+                    <div className="absolute top-0 right-0 w-32 h-32 overflow-hidden z-[100] pointer-events-none">
+                        <div className="absolute top-[20px] -right-[35px] w-[150px] bg-red-600 text-white text-center font-bold font-jua transform rotate-45 shadow-lg border-2 border-white/20 py-1 text-sm tracking-widest">
+                            DEMO
+                        </div>
+                    </div>
+
+                    <div className="fixed inset-0 pointer-events-none opacity-20 z-0">
+                        {[...Array(15)].map((_, i) => (
+                            <div key={i} className="absolute animate-float-star text-yellow-500/20" 
+                                 style={{ top: `${Math.random() * 100}%`, left: `${Math.random() * 100}%`, animationDelay: `${Math.random() * 5}s` }}>
+                                {i % 2 === 0 ? <Heart size={16} /> : <Sparkle size={16} />}
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="text-center z-10 px-6 pointer-events-none shrink-0 relative">
+                        <div className="flex flex-col items-center justify-center gap-1 mb-1">
+                            <div className="flex items-center gap-2">
+                                <Moon size={24} className="text-yellow-400 animate-pulse" fill="currentColor" />
+                                <h1 className="text-2xl font-jua tracking-[0.2em] text-white uppercase">Masic Answer Card</h1>
+                                <Moon size={24} className="text-yellow-400 animate-pulse rotate-180" fill="currentColor" />
+                            </div>
+                            {/* 타이틀 옆 데모 태그 */}
+                            <span className="text-red-400 font-bold text-xs tracking-widest border border-red-500/50 px-2 py-0.5 rounded bg-red-950/30">
+                                [ DEMO EDITION ]
+                            </span>
+                        </div>
+                        <p className="text-indigo-300 text-[10px] font-bold uppercase tracking-[0.4em]">Fanning Out Your Destiny</p>
+                    </div>
+
+                    <div className="relative w-full flex-1 flex items-center justify-center overflow-visible z-10">
+                        {cards.map((card, index) => {
+                            const isSelected = selectedId === card.id;
+                            
+                            // 카드 10장에 맞춘 배치
+                            const anglePerCard = 9; 
+                            const baseAngle = (index - cards.length / 2) * anglePerCard;
+                            const currentAngle = baseAngle + rotationOffset;
+                            const radius = 1600; 
+                            
+                            const x = radius * Math.sin((currentAngle * Math.PI) / 180);
+                            const y = radius * Math.cos((currentAngle * Math.PI) / 180) - radius + 50; 
+                            
+                            const opacity = Math.abs(currentAngle) > 40 ? 0 : 1;
+
+                            const transformStyle = isSelected 
+                                ? (isFlipped 
+                                    ? 'translateY(-30px) scale(1.1) rotateY(180deg)' 
+                                    : 'translateY(-20px) scale(1.1) rotate(0deg)') 
+                                : `translate(${x}px, ${y}px) rotate(${currentAngle}deg)`;
+
+                            return (
+                                <div 
+                                    key={card.id} 
+                                    onClick={() => handleCardClick(card.id)} 
+                                    className={`absolute transition-all duration-[600ms] ease-out perspective-2000
+                                        ${isSelected ? 'z-[500]' : 'z-10'}
+                                        ${!isSelected && selectedId !== null ? 'opacity-10 blur-[5px] scale-75' : ''}
+                                    `}
+                                    style={{
+                                        transform: transformStyle,
+                                        width: '200px',
+                                        height: '340px',
+                                        transformStyle: 'preserve-3d',
+                                        opacity: isSelected ? 1 : opacity,
+                                        visibility: opacity === 0 && !isSelected ? 'hidden' : 'visible'
+                                    }}
+                                >
+                                    <div className="absolute inset-0 bg-[#0a0a25] rounded-none shadow-[0_10px_30px_rgba(0,0,0,0.5)] backface-hidden overflow-hidden" style={{ backfaceVisibility: 'hidden' }}>
+                                        <img 
+                                            src="https://postfiles.pstatic.net/MjAyNjAxMTFfMTAz/MDAxNzY4MTQzNTI0NTkz.TYbxrEx83UisuZ7YrkYQMBC6vo9f1UuoCm2LhjBDUSUg.mXVpXDV00BN07Sk87VKemwr7IbiL_y-WrpPUnCOE8J0g.PNG/image_-_10-01-2026_15-43-50.png?type=w966" 
+                                            className="w-full h-full object-cover rounded-none" 
+                                            alt="Card Back" 
+                                        />
+                                    </div>
+                                    
+                                    <div className="absolute inset-0 bg-[#050510] border-[1px] border-yellow-400/40 rounded-none shadow-[0_20px_50px_rgba(0,0,0,0.8)] flex flex-col" style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}>
+                                        <div className="w-full aspect-square relative bg-indigo-950 overflow-hidden shrink-0">
+                                            <img 
+                                                src={drawnResult.gif} 
+                                                className="w-full h-full object-cover brightness-90 rounded-none" 
+                                                alt="Meme" 
+                                                onError={handleImageError}
+                                            />
+                                            <div className="absolute inset-0 border-b-[1px] border-yellow-400/20 pointer-events-none"></div>
+                                        </div>
+                                        
+                                        <div className="flex-1 flex flex-col items-center justify-center px-4 text-center relative overflow-hidden">
+                                            <img 
+                                                src="https://postfiles.pstatic.net/MjAyNjAxMTBfMTAw/MDAxNzY4MDI5NzAwMjAw.6PBul7ED3TjoOza7jjkPVvYKZ05BXQuoMjNPC9VQOeIg.zWNLbqqrvRPYrodgID-_KaIGAphDvj0DUnC4kS1bMwkg.PNG/%EB%B0%94%EB%8B%A5.png?type=w966" 
+                                                className="absolute inset-0 w-full h-full object-cover z-0 opacity-80" 
+                                                alt="text-background" 
+                                            />
+                                            <div className="absolute inset-2 border-[0.5px] border-yellow-500/20 pointer-events-none z-10">
+                                                <TarotCorner className="absolute top-0 left-0 text-yellow-500/40" />
+                                                <TarotCorner className="absolute top-0 right-0 text-yellow-500/40 rotate-90" />
+                                                <TarotCorner className="absolute bottom-0 right-0 text-yellow-500/40 rotate-180" />
+                                                <TarotCorner className="absolute bottom-0 left-0 text-yellow-500/40 -rotate-90" />
+                                            </div>
+                                            
+                                            <div className="absolute inset-0 bg-indigo-950/30 z-10"></div>
+                                            
+                                            <div className="relative z-20 flex flex-col items-center justify-center w-full h-full py-2">
+                                                <p className="text-white text-base md:text-lg font-myeongjo font-bold leading-relaxed break-keep drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] px-1">
+                                                    "{drawnResult.text}"
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    <div className="z-20 shrink-0 flex flex-col items-center justify-center px-6 pointer-events-none min-h-[60px] pb-4">
+                        {isFlipped ? (
+                            <button onClick={reset} className="bg-yellow-400 hover:bg-yellow-500 text-indigo-900 px-14 py-4 rounded-full flex items-center gap-3 transition-all active:scale-95 shadow-[0_10px_20px_rgba(251,191,36,0.3)] animate-in fade-in zoom-in duration-500 group pointer-events-auto">
+                                <Refresh size={24} className="group-hover:rotate-180 transition-transform duration-500" />
+                                <span className="font-jua text-2xl tracking-wider text-center">다른 대답 듣기</span>
+                            </button>
+                        ) : (
+                            <div className="flex flex-col items-center gap-3">
+                                <p className="text-yellow-400/80 font-jua text-lg tracking-[0.1em] animate-bounce text-center">
+                                    {selectedId === null ? "밀어서 카드 덱을 펼치세요!" : "이 카드를 선택하시겠습니까?"}
+                                </p>
+                                <div className="w-16 h-1 bg-indigo-800 rounded-full overflow-hidden opacity-30">
+                                    <div className="h-full bg-yellow-400 w-1/3 animate-loading"></div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="absolute bottom-2 w-full text-center z-50 pointer-events-none mix-blend-plus-lighter">
+                        <p className="text-indigo-200/30 text-[10px] font-light font-sans tracking-[0.2em]">@FLY.MYDAY</p>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
